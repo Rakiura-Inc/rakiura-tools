@@ -1,0 +1,12 @@
+"""/api/search: what NIST lists for what was typed; see `infrared_compare.web.search`."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # infrared_compare sits one folder up
+
+from infrared_compare import web
+
+
+class handler(web.JsonHandler):  # noqa: N801 (the name Vercel looks for)
+    route = staticmethod(web.search)

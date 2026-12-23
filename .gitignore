@@ -4,8 +4,12 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
-# Streamlit secrets never go in git.
-.streamlit/secrets.toml
+node_modules/
+# Built by `npm run build` from node_modules.
+*/public/vendor/
+# Written by the Vercel CLI when a folder is linked to a project.
+.vercel/
+.env*
 # Spectra downloaded from NIST are copyrighted: keep them out of the repository.
 *.jdx
 *.dx

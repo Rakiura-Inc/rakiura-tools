@@ -17,7 +17,6 @@ classifiers = [
 dependencies = [
     "numpy>=2.2",
     "plotly==7.2.0",
-    "streamlit==1.69.0",
 ]
 
 [project.urls]
@@ -40,5 +39,6 @@ pytest = [
 [tool.uv]
 # The earliest version that supports the current lock file revision
 required-version = ">=0.8.4"
-# An app, not a package: `uv sync` installs its dependencies, and Streamlit runs app.py from this folder.
+# An app, not a package: `uv sync` installs its dependencies; Vercel's functions in api/ and serve.py import
+# infrared_compare from this folder.
 package = false

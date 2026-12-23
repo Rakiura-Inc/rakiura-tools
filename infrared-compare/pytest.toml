@@ -1,6 +1,6 @@
 [pytest]
 testpaths = [ "tests" ]
-# app.py imports infrared_compare from this folder, as `streamlit run app.py` does.
+# The tests import infrared_compare and the functions in api/ from this folder.
 pythonpath = [ "." ]
 addopts = [
     # Enable parallelization

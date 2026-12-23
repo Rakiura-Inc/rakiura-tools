@@ -1,9 +1,9 @@
 """Look a gas up on the NIST Chemistry WebBook and fetch its gas-phase infrared spectrum.
 
-Only when a person asks: nothing here runs on its own. Answers are kept in memory by one `Session` (one person's
-visit to the app) and nowhere else: not on disk, and not shared between people. Requests from the whole app, all
-sessions together, are at least 5 seconds apart, the Crawl-delay in https://webbook.nist.gov/robots.txt, and say
-which tool sent them.
+Only when a person asks: nothing here runs on its own. Answers are kept in memory by one `Session` (one request
+from the page; see `web.py`) and nowhere else: not on disk, and not shared between people. Requests from one
+running copy of the tool, all sessions together, are at least 5 seconds apart, the Crawl-delay in
+https://webbook.nist.gov/robots.txt, and say which tool sent them.
 """
 
 from __future__ import annotations

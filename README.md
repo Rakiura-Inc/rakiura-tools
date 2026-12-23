@@ -8,23 +8,28 @@ what else would help.
 
 | Tool | What it does |
 |---|---|
-| [infrared-compare](infrared-compare/) | Type a gas and see its infrared spectrum next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. |
+| [infrared-compare](infrared-compare/) | Pick a gas and see its infrared spectrum next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. Live at **LIVE ADDRESS TO COME**. |
 
 ## Running a tool
 
-Every tool lives in its own folder with its own `pyproject.toml` and `uv.lock`. You need
-[uv](https://docs.astral.sh/uv/getting-started/installation/). From the top of this repository:
+Every tool lives in its own folder with its own `pyproject.toml` and `uv.lock`, and its README says how to run
+it on your computer and how to run its tests. For infrared-compare you need
+[uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org/) 22 or newer.
+From the top of this repository:
 
 ```sh
-uv run --project infrared-compare streamlit run infrared-compare/app.py
+cd infrared-compare
+npm ci
+npm run build
+uv run python -m infrared_compare.serve
 ```
 
-Your browser opens the app. Each tool's README says more, including how to run its tests.
+Then open http://localhost:8000.
 
 ## Working on the tools
 
 - Each tool's tests: `uv run --project <tool> pytest` from the top of the repository, or `uv run pytest` inside
-  the tool's folder. No test reaches the network.
+  the tool's folder; infrared-compare's page also has `npm test`. No test reaches the network.
 - Lint and formatting: [prek](https://prek.j178.dev/) runs every git hook, `prek run --all-files`.
 - Python 3.11 to 3.15 are supported. CI tests every tool on each of them.
 - Renovate keeps dependencies and pinned GitHub Actions up to date.

@@ -1,0 +1,7 @@
+# Not needed on Vercel: the local environment, the tests and the made-up spectra.
+.venv
+.pytest_cache
+.ruff_cache
+tests
+public/vendor
+node_modules

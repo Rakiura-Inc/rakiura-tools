@@ -125,5 +125,5 @@ max-statements = 50
 # against (PLR2004).
 # https://docs.astral.sh/ruff/rules/assert/
 "**/tests/**" = ["S101", "PLR2004"]
-# A Streamlit entry point is a script run by `streamlit run`, not a module in a package.
-"*/app.py" = ["INP001"]
+# Each file in api/ is a Vercel Function, loaded on its own, not a module in a package.
+"*/api/*.py" = ["INP001"]
