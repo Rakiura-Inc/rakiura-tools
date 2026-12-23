@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Pinned actions and dev tools, pre-commit hooks, a weekly lock refresh.",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":pinDevDependencies",
+  ],
+  "pre-commit": {
+    "enabled": true,
+  },
+  // Refresh every locked version once a week (each tool's uv.lock).
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"],
+  },
+  // Wait three days before proposing a new third-party release, so a compromised or broken
+  // release is usually caught and pulled before it reaches us.
+  "minimumReleaseAge": "3 days",
+  "customManagers": [
+    {
+      // Versions in workflows marked with a "# renovate: datasource=... depName=..." comment.
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+: \"?(?<currentValue>[^\\s\"]+)\"?",
+      ],
+    },
+  ],
+}

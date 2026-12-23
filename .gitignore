@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+# Streamlit secrets never go in git.
+.streamlit/secrets.toml
+# Spectra downloaded from NIST are copyrighted: keep them out of the repository.
+*.jdx
+*.dx
+*.jcamp
+!*/tests/fixtures/*.jdx

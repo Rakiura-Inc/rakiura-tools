@@ -1,0 +1,11 @@
+# How to cite this repository: https://citation-file-format.github.io/
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "rakiura-tools"
+abstract: "Small, open tools for research labs."
+authors:
+  - name: "Rakiura"
+repository-code: "https://github.com/Rakiura-Inc/rakiura-tools"
+url: "https://rakiura.co"
+license: MIT

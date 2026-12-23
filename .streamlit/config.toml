@@ -1,0 +1,17 @@
+# Read by `streamlit run` from the folder it is started in, and by Streamlit Community Cloud from the
+# repository root (it always starts apps here).
+
+[browser]
+# Streamlit's own usage statistics: off.
+gatherUsageStats = false
+
+[client]
+# Visitors see the app, not Streamlit's developer menu.
+toolbarMode = "viewer"
+
+[server]
+# JCAMP-DX infrared files are well under a megabyte.
+maxUploadSize = 5
+
+[theme]
+primaryColor = "#257de0"
