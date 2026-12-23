@@ -2,7 +2,7 @@
 
 See where a gas absorbs infrared light, next to carbon dioxide and water, from 1 to 12 microns.
 
-Live at: **LIVE ADDRESS TO COME**
+Live at: [tools.rakiura.co](https://tools.rakiura.co)
 
 Pick one or more gases from the list (methane, ammonia, ozone and others people often compare), or add any gas
 by name ("propane"), formula ("C3H8") or CAS number ("74-98-6"). If NIST lists several molecules for what you
