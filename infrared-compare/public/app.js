@@ -133,9 +133,9 @@ function isPicked(gas) {
   return state.picked.some((one) => one.cas === gas.cas);
 }
 
+/** The picker's list, filtered by what is typed in its search box. */
 function renderPicker() {
   const find = $("picker-find").value.trim().toLowerCase();
-  const full = state.picked.length >= MOST_GASES;
   const shown = state.listed.filter((gas) =>
     [gas.name, gas.formula, gas.cas].some((text) => text.toLowerCase().includes(find)),
   );
@@ -145,8 +145,7 @@ function renderPicker() {
       label.className = "check";
       const box = document.createElement("input");
       box.type = "checkbox";
-      box.checked = isPicked(gas);
-      box.disabled = full && !box.checked;
+      box.value = gas.cas;
       box.addEventListener("change", () => togglePicked(gas, box.checked));
       const formula = document.createElement("span");
       formula.className = "formula";
@@ -156,6 +155,16 @@ function renderPicker() {
     }),
   );
   $("picker-none").hidden = shown.length > 0;
+  updatePicker();
+}
+
+/** Ticks, the summary and the limit line, without rebuilding the list (so focus stays where it is). */
+function updatePicker() {
+  const full = state.picked.length >= MOST_GASES;
+  for (const box of $("picker-list").querySelectorAll("input")) {
+    box.checked = state.picked.some((gas) => gas.cas === box.value);
+    box.disabled = full && !box.checked;
+  }
   $("picker-summary").textContent = state.picked.length
     ? state.picked.map((gas) => gas.name).join(", ")
     : "Pick one or more gases";
@@ -167,7 +176,7 @@ function renderPicker() {
 function togglePicked(gas, on) {
   const others = state.picked.filter((one) => one.cas !== gas.cas);
   state.picked = on ? [...others, gas] : others;
-  renderPicker();
+  updatePicker();
   draw(); // gases already fetched show at once; new ones wait for "Show these gases"
 }
 
@@ -198,7 +207,7 @@ async function fetchPicked() {
     } finally {
       state.readyAt = Date.now() + PAUSE_MS;
     }
-    renderPicker();
+    updatePicker();
     draw();
   }
   showBusy("");
