@@ -4,18 +4,49 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="See where a gas absorbs infrared light, next to carbon dioxide and water, from 1 to 12 microns." />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2efea" />
+    <meta name="theme-color" content="#000000" />
     <title>Infrared compare</title>
     <link rel="preload" href="vendor/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="vendor/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css" />
     <script src="vendor/plotly-basic.min.js" defer></script>
     <script src="app.js" type="module"></script>
   </head>
   <body>
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <a class="wordmark" href="https://rakiura.co/" aria-label="Rakiura home">
+          <img src="brand/rakiura-lockup.png" alt="" width="117" height="30" />
+        </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="https://rakiura.co/research-path">Research Path</a>
+            <a href="https://rakiura.co/research-projects">Research Projects</a>
+            <a href="https://rakiura.co/about">About</a>
+            <a href="https://rakiura.co/explore">Explore Labs</a>
+            <a href="https://rakiura.co/media">Media</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="cta cta-glass" href="https://labs.rakiura.co/sign-in">Login</a>
+          <a class="cta cta-white" href="https://rakiura.co/apply">Apply to Rakiura</a>
+        </div>
+        <details class="nav-menu">
+          <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
+          <nav class="nav-drawer" aria-label="Navigation menu">
+            <a href="https://rakiura.co/research-path">Research Path</a>
+            <a href="https://rakiura.co/research-projects">Research Projects</a>
+            <a href="https://rakiura.co/about">About</a>
+            <a href="https://rakiura.co/explore">Explore Labs</a>
+            <a href="https://rakiura.co/media">Media</a>
+            <a class="cta cta-glass" href="https://labs.rakiura.co/sign-in">Login</a>
+            <a class="cta cta-white" href="https://rakiura.co/apply">Apply to Rakiura</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
     <main class="page">
       <header>
-        <p class="eyebrow"><a href="https://rakiura.co">Rakiura</a> tools</p>
+        <p class="eyebrow">Rakiura tools</p>
         <h1>Infrared compare</h1>
         <p class="lead">See where a gas absorbs infrared light, next to carbon dioxide and water, from 1 to 12 microns.</p>
       </header>
@@ -108,7 +139,7 @@
         </details>
       </section>
 
-      <footer>
+      <section class="credits" aria-label="Where the spectra come from">
         <p>
           Spectra come from the <a href="https://webbook.nist.gov/chemistry/" target="_blank" rel="noopener">NIST Chemistry WebBook</a>,
           NIST Standard Reference Database 69, copyright the U.S. Secretary of Commerce on behalf of the United States of
@@ -116,11 +147,29 @@
           For your own use: do not publish these plots.
         </p>
         <p>
-          A <a href="https://rakiura.co">Rakiura</a> tool.
           <a href="https://github.com/Rakiura-Inc/rakiura-tools" target="_blank" rel="noopener">Source code</a>.
           Not affiliated with or endorsed by NIST.
         </p>
-      </footer>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-row">
+        <div class="site-footer-brand">
+          <a href="https://rakiura.co/" aria-label="Rakiura">
+            <img src="brand/rakiura-lockup.png" alt="" width="109" height="28" />
+          </a>
+          <p>Research alongside the people who do it</p>
+        </div>
+        <nav class="site-footer-links" aria-label="Rakiura">
+          <a href="https://rakiura.co/research-path">Research Path</a>
+          <a href="https://rakiura.co/research-projects">Research Projects</a>
+          <a href="https://rakiura.co/explore">Explore Labs</a>
+          <a href="https://rakiura.co/about">About</a>
+          <a href="https://rakiura.co/media">Media</a>
+        </nav>
+      </div>
+      <p class="site-footer-small">&copy; <span id="year">2026</span> Rakiura. Real research, learned by doing.</p>
+    </footer>
   </body>
 </html>

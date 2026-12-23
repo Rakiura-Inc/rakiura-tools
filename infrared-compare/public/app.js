@@ -349,6 +349,7 @@ function rangeChanged() {
 }
 
 async function start() {
+  $("year").textContent = String(new Date().getFullYear());
   $("search-form").addEventListener("submit", search);
   $("show-button").addEventListener("click", showPicked);
   $("tab-nist").addEventListener("click", () => setMode("nist"));
