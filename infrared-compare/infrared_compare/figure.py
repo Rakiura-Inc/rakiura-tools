@@ -1,4 +1,4 @@
-"""One interactive plot: a gas's infrared spectrum as a line, carbon dioxide's and water's as shaded areas.
+"""One interactive plot: one or more gases' infrared spectra as lines, carbon dioxide's and water's as shaded areas.
 
 NIST's spectra were measured with different or unstated amounts of gas, so each curve is scaled to its own
 strongest feature between 1 and 12 microns (lowest point 0, strongest 1). A narrower range is a closer look at the
@@ -19,6 +19,8 @@ RANGE_MICRONS = (1.0, 12.0)  # the range every curve is scaled over, and drawn o
 Axis = Literal["wavelength", "wavenumber"]
 
 GAS_COLOUR = "#257de0"
+# One colour per gas drawn as a line, in order; none is the orange or green of the shaded background gases.
+GAS_COLOURS = (GAS_COLOUR, "#b35cf2", "#e8457c", "#e0b020", "#1fb3c9", "#9c7b5c", "#7a8cff", "#f08ad1", "#8fd14f")
 BACKGROUND_COLOURS = ("#f47230", "#00b894")
 NOT_MEASURED_COLOUR = "#ececec"
 QUIET_TEXT_COLOUR = "#666666"
@@ -86,13 +88,19 @@ def _trace(found: Spectrum, microns: tuple[float, float], axis: Axis, colour: st
 
 
 def figure(
-    spectra: list[Spectrum], microns: tuple[float, float] = RANGE_MICRONS, axis: Axis = "wavelength", credit: str = ""
+    spectra: list[Spectrum],
+    microns: tuple[float, float] = RANGE_MICRONS,
+    axis: Axis = "wavelength",
+    credit: str = "",
+    lines: int = 1,
+    background_colours: tuple[str, ...] = BACKGROUND_COLOURS,
 ) -> go.Figure:
-    """The plot: the first spectrum as a line, the others as shaded areas, on one axis.
+    """The plot: the first `lines` spectra (the person's gases) as lines, the others as shaded areas, on one axis.
 
     `axis` labels the x axis in wavelength (microns, short on the left) or wavenumber (1/cm, high on the left, so
-    every feature stays where it was). `credit` is written in small type under the plot."""
-    gas, *background = spectra
+    every feature stays where it was). `credit` is written in small type under the plot. `background_colours` colours
+    the shaded areas in order, so a background gas keeps its colour when another is left out."""
+    gases, background = spectra[:lines], spectra[lines:]
     fig = go.Figure()
     for start, end in not_measured(spectra, microns):
         x0, x1 = sorted((_x(start, axis), _x(end, axis)))
@@ -101,9 +109,10 @@ def figure(
             x=(x0 + x1) / 2, y=0.5, text="No data here<br>for at least one gas", showarrow=False, textangle=-90,
             font={"size": 11, "color": QUIET_TEXT_COLOUR},
         )  # fmt: skip
-    for other, colour in zip(background, BACKGROUND_COLOURS, strict=False):
+    for other, colour in zip(background, background_colours, strict=False):
         fig.add_trace(_trace(other, microns, axis, colour, line=False))
-    fig.add_trace(_trace(gas, microns, axis, GAS_COLOUR, line=True))
+    for index, gas in reversed(list(enumerate(gases))):  # the first gas drawn last, on top, and listed first
+        fig.add_trace(_trace(gas, microns, axis, GAS_COLOURS[index % len(GAS_COLOURS)], line=True))
     low, high = sorted((_x(microns[0], axis), _x(microns[1], axis)))
     x_range = [high, low] if axis == "wavenumber" else [low, high]
     fig.update_xaxes(title=AXIS_TITLES[axis], range=x_range, showgrid=True, gridcolor="#dddddd")
@@ -113,7 +122,7 @@ def figure(
     fig.update_layout(
         template="plotly_white",
         hovermode="closest",
-        legend={"traceorder": "reversed"},  # the gas first
+        legend={"traceorder": "reversed"},  # the person's gases first
         margin={"l": 60, "r": 20, "t": 30, "b": 90 if credit else 50},
     )
     if credit:

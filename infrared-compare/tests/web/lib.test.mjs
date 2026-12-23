@@ -2,7 +2,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { fetchingLine, nistLink, readRange, themedLayout, waitLine, wrap } from "../../public/lib.js";
+import {
+  COMMON_GASES,
+  MOST_GASES,
+  gettingLine,
+  nistLink,
+  readRange,
+  themedLayout,
+  waitLine,
+  wrap,
+} from "../../public/lib.js";
 
 test("the wait line counts whole seconds and never says 0", () => {
   assert.equal(waitLine(4200), "You can ask NIST again in 5 seconds.");
@@ -10,9 +19,19 @@ test("the wait line counts whole seconds and never says 0", () => {
   assert.equal(waitLine(0), "You can ask NIST again in 1 second.");
 });
 
-test("the fetching line names carbon dioxide and water only when they are fetched too", () => {
-  assert.match(fetchingLine("Methane", true), /^Fetching Methane, carbon dioxide and water from NIST\./);
-  assert.match(fetchingLine("Methane", false), /^Fetching Methane from NIST\./);
+test("the progress line counts the gases and names carbon dioxide and water only when they come too", () => {
+  assert.equal(gettingLine("Methane", 1, 1, false), "Getting Methane from NIST.");
+  assert.match(gettingLine("Ozone", 2, 3, true), /^Getting Ozone from NIST \(2 of 3\)\. Carbon dioxide and water/);
+});
+
+test("the common gases each have a name, a formula and a CAS number, once", () => {
+  assert.ok(COMMON_GASES.length >= 10);
+  assert.equal(new Set(COMMON_GASES.map((gas) => gas.cas)).size, COMMON_GASES.length);
+  for (const gas of COMMON_GASES) {
+    assert.match(gas.cas, /^\d{2,7}-\d\d-\d$/);
+    assert.ok(gas.name && gas.formula);
+  }
+  assert.ok(MOST_GASES >= 2);
 });
 
 test("a range is read only when it can be drawn, within 0.5 to 25 microns", () => {

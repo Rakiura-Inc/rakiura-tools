@@ -4,10 +4,11 @@ See where a gas absorbs infrared light, next to carbon dioxide and water, from 1
 
 Live at: **LIVE ADDRESS TO COME**
 
-Pick a gas by name ("ammonia"), formula ("NH3") or CAS number ("7664-41-7"). If NIST lists several molecules
-for what you typed, pick the one you mean. The page fetches that gas's gas-phase infrared spectrum, and carbon
-dioxide's and water's, from the [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/) and draws all three
-on one interactive plot: hover to read a wavelength, drag to zoom, double-click to zoom out. You can switch the
+Pick one or more gases from the list (methane, ammonia, ozone and others people often compare), or add any gas
+by name ("propane"), formula ("C3H8") or CAS number ("74-98-6"). If NIST lists several molecules for what you
+typed, pick the one you mean. The page fetches each gas's gas-phase infrared spectrum, and carbon dioxide's and
+water's, from the [NIST Chemistry WebBook](https://webbook.nist.gov/chemistry/) and draws them all on one
+interactive plot, each gas in its own colour; tick or untick carbon dioxide and water to show or hide them: hover to read a wavelength, drag to zoom, double-click to zoom out. You can switch the
 axis between wavelength (microns) and wavenumber (1/cm) and widen or narrow the range. Or upload JCAMP-DX files
 you downloaded from NIST yourself, under "Upload a spectrum".
 

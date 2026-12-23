@@ -4,6 +4,23 @@ export const PAUSE_MS = 5000; // the gap between two requests to NIST from this 
 export const WIDEST = [0.5, 25]; // the widest range, in microns, a person can ask to see
 export const DEFAULT_RANGE = [1, 12];
 export const MAX_FILE_BYTES = 4_000_000;
+export const MOST_GASES = 9; // as many line colours as the plot has
+
+// Gases people often compare with carbon dioxide and water. Each has an infrared spectrum on NIST measured as a gas.
+export const COMMON_GASES = [
+  ["Methane", "CH4", "74-82-8"],
+  ["Ammonia", "NH3", "7664-41-7"],
+  ["Nitrous oxide", "N2O", "10024-97-2"],
+  ["Ozone", "O3", "10028-15-6"],
+  ["Carbon monoxide", "CO", "630-08-0"],
+  ["Sulfur dioxide", "SO2", "7446-09-5"],
+  ["Hydrogen sulfide", "H2S", "7783-06-4"],
+  ["Nitric oxide", "NO", "10102-43-9"],
+  ["Ethane", "C2H6", "74-84-0"],
+  ["Acetylene", "C2H2", "74-86-2"],
+  ["Methyl chloride", "CH3Cl", "74-87-3"],
+  ["Formaldehyde", "CH2O", "50-00-0"],
+].map(([name, formula, cas]) => ({ name, formula, cas, label: `${name} (${formula}, CAS ${cas})` }));
 const NIST_PAGES = "https://webbook.nist.gov/cgi/cbook.cgi?";
 
 /** The line shown while the page waits before it may ask NIST again. */
@@ -12,11 +29,11 @@ export function waitLine(msLeft) {
   return `You can ask NIST again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`;
 }
 
-/** The line shown while NIST is asked for spectra. */
-export function fetchingLine(gasName, withBackground) {
-  return withBackground
-    ? `Fetching ${gasName}, carbon dioxide and water from NIST. This takes about 20 seconds.`
-    : `Fetching ${gasName} from NIST. This takes a few seconds.`;
+/** The line shown while one of the picked gases is fetched from NIST. */
+export function gettingLine(gasName, number, count, withBackground) {
+  const of = count > 1 ? ` (${number} of ${count})` : "";
+  const also = withBackground ? " Carbon dioxide and water come with it, which takes about 20 seconds." : "";
+  return `Getting ${gasName} from NIST${of}.${also}`;
 }
 
 /** The range typed into the From and To boxes, in microns, or null while it is not a range that can be drawn. */

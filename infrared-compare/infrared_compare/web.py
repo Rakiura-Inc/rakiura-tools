@@ -25,22 +25,25 @@ from http.server import BaseHTTPRequestHandler
 import numpy as np
 
 from . import jcamp, nist, notes
-from .figure import RANGE_MICRONS, figure
+from .figure import BACKGROUND_COLOURS, RANGE_MICRONS, figure
 from .jcamp import InfraredError, Spectrum
 
 FETCH_SETTING = "INFRARED_COMPARE_NIST"
 WIDEST_MICRONS = (0.5, 25.0)  # the widest range a person can ask to see
 AXES = ("wavelength", "wavenumber")
+MOST_GASES = 9  # the most gases drawn as lines on one plot, one colour each
+# Each background gas keeps its own colour whichever of them is shown.
+BACKGROUND_COLOUR = dict(zip((gas.cas for gas in nist.BACKGROUND), BACKGROUND_COLOURS, strict=True))
 MAX_BODY_BYTES = 4_000_000  # under Vercel's 4.5 MB request limit; NIST's JCAMP-DX files are well under 1 MB
 MAX_POINTS = 500_000  # far more than any infrared spectrum NIST serves
 MAX_TEXT = 1_000  # the longest header value kept from a spectrum (name, units, state, source)
 WEBBOOK_PAGES = f"{nist.WEBBOOK}?"
 
 WHAT_TO_LOOK_FOR = (
-    "A peak in the blue line at a wavelength where the shaded carbon dioxide and water areas are low. There your "
-    "gas absorbs light that carbon dioxide and water let through, so its feature can stand out, for example in "
-    "the air of a planet seen through a telescope. Hover over a curve to read its wavelength; drag across the plot "
-    "to zoom in, and double-click to zoom out."
+    "A peak in one of your gases' lines at a wavelength where the shaded carbon dioxide and water areas are low. "
+    "There that gas absorbs light that carbon dioxide and water let through, so its feature can stand out, for "
+    "example in the air of a planet seen through a telescope. Hover over a curve to read its wavelength; drag "
+    "across the plot to zoom in, and double-click to zoom out."
 )
 
 NIST_OFF = "This copy of the tool does not ask NIST. Upload JCAMP-DX files instead."
@@ -258,19 +261,39 @@ def _about(found: Spectrum, microns: tuple[float, float]) -> dict:
     return {"name": found.name, "cas": found.cas, "lines": lines, "page": found.page}
 
 
-def plot(body: dict) -> Answer:
-    """The interactive plot (Plotly JSON) and the notes under it, for spectra the page holds."""
-    sent = body.get("spectra")
-    if not isinstance(sent, list) or not 1 <= len(sent) <= 1 + len(nist.BACKGROUND):
+def _lines(body: dict, sent: list) -> int:
+    """How many of the spectra sent are the person's gases, drawn as lines; the rest are background gases."""
+    lines = body.get("lines", 1)
+    if not isinstance(lines, int) or isinstance(lines, bool) or not 1 <= lines <= min(len(sent), MOST_GASES):
         raise BadRequestError(UNKNOWN_SPECTRA)
+    if len(sent) - lines > len(nist.BACKGROUND):
+        raise BadRequestError(UNKNOWN_SPECTRA)
+    return lines
+
+
+def plot(body: dict) -> Answer:
+    """The interactive plot (Plotly JSON) and the notes under it, for spectra the page holds.
+
+    `spectra` is the person's gases, then the background gases to shade; `lines` says how many are the person's, and
+    `background` the CAS numbers of the shaded ones, in order."""
+    sent = body.get("spectra")
+    if not isinstance(sent, list) or not sent:
+        raise BadRequestError(UNKNOWN_SPECTRA)
+    lines = _lines(body, sent)
     found = [spectrum_from_json(one) for one in sent]
+    # Which background gas each shaded spectrum is: as the page says (an uploaded file's own CAS number can be
+    # missing), or else by its CAS number.
+    which = body.get("background")
+    if not (isinstance(which, list) and len(which) == len(found) - lines):
+        which = [one.cas for one in found[lines:]]
+    shades = tuple(BACKGROUND_COLOUR.get(cas, BACKGROUND_COLOURS[0]) for cas in which)
     microns = _range(body.get("microns"))
     axis = body.get("axis") if body.get("axis") in AXES else "wavelength"
     retrieved = _retrieved(sent[0]) or date.today()
     credit = notes.credit(found, retrieved)
     # Names can come from an uploaded file; Plotly reads a few HTML tags in its text, so they go in as plain text.
     named = [dataclasses.replace(one, name=html.escape(one.name)) for one in found]
-    fig = figure(named, microns, axis, credit=credit)
+    fig = figure(named, microns, axis, credit=credit, lines=lines, background_colours=shades)
     answer = {
         "figure": json.loads(fig.to_json()),
         "microns": list(microns),

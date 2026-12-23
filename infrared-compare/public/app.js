@@ -1,11 +1,13 @@
-// Infrared compare: pick a gas or upload a spectrum, and see it next to carbon dioxide and water.
+// Infrared compare: pick gases or upload a spectrum, and see them next to carbon dioxide and water.
 // Spectra live in this page's memory only, and are sent back to be drawn when the axis or range changes.
 
 import {
+  COMMON_GASES,
   DEFAULT_RANGE,
   MAX_FILE_BYTES,
+  MOST_GASES,
   PAUSE_MS,
-  fetchingLine,
+  gettingLine,
   nistLink,
   readRange,
   themedLayout,
@@ -21,7 +23,8 @@ const state = {
   background: new Map(), // CAS number -> spectrum, once fetched
   fetched: new Map(), // CAS number -> spectrum of a gas a person asked for
   matches: [],
-  shown: { nist: null, upload: null }, // the spectra each mode is showing
+  listed: [...COMMON_GASES], // the gases in the picker, with any a person added by searching
+  picked: [], // the gases a person picked, in the order they picked them
   uploads: { gas: null, co2: null, water: null },
   axis: "wavelength",
   range: [...DEFAULT_RANGE],
@@ -77,6 +80,7 @@ function refreshButtons() {
   const waiting = msLeft > 0;
   $("search-button").disabled = busy || waiting;
   $("show-button").disabled = busy || waiting;
+  $("add-button").disabled = busy || waiting;
   $("wait").textContent = waiting && !busy && state.mode === "nist" ? waitLine(msLeft) : "";
   $("wait").hidden = !$("wait").textContent;
   clearTimeout(waitTimer);
@@ -99,7 +103,7 @@ async function askNist(busyText, work) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Pick a gas
+// Pick gases
 
 function backgroundName(gas) {
   return gas.formula ? `${gas.name} (${gas.formula})` : gas.name;
@@ -115,19 +119,101 @@ function keep(spectra) {
   }
 }
 
-function showGas(gas) {
-  const spectrum = state.fetched.get(gas.cas);
-  const background = state.backgroundGases.map((other) => state.background.get(other.cas)).filter(Boolean);
-  state.shown.nist = [spectrum, ...background];
-  draw();
-}
-
 function haveBackground() {
   return [...state.background.keys()];
 }
 
 function needsBackground() {
   return state.backgroundGases.some((gas) => !state.background.has(gas.cas));
+}
+
+const wait = (ms) => new Promise((done) => setTimeout(done, Math.max(0, ms)));
+
+function isPicked(gas) {
+  return state.picked.some((one) => one.cas === gas.cas);
+}
+
+function renderPicker() {
+  const find = $("picker-find").value.trim().toLowerCase();
+  const full = state.picked.length >= MOST_GASES;
+  const shown = state.listed.filter((gas) =>
+    [gas.name, gas.formula, gas.cas].some((text) => text.toLowerCase().includes(find)),
+  );
+  $("picker-list").replaceChildren(
+    ...shown.map((gas) => {
+      const label = document.createElement("label");
+      label.className = "check";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = isPicked(gas);
+      box.disabled = full && !box.checked;
+      box.addEventListener("change", () => togglePicked(gas, box.checked));
+      const formula = document.createElement("span");
+      formula.className = "formula";
+      formula.textContent = gas.formula;
+      label.append(box, `${gas.name} `, formula);
+      return label;
+    }),
+  );
+  $("picker-none").hidden = shown.length > 0;
+  $("picker-summary").textContent = state.picked.length
+    ? state.picked.map((gas) => gas.name).join(", ")
+    : "Pick one or more gases";
+  $("picker-limit").textContent = full ? `You can show up to ${MOST_GASES} gases at once.` : "";
+  $("picker-limit").hidden = !full;
+  refreshButtons();
+}
+
+function togglePicked(gas, on) {
+  const others = state.picked.filter((one) => one.cas !== gas.cas);
+  state.picked = on ? [...others, gas] : others;
+  renderPicker();
+  draw(); // gases already fetched show at once; new ones wait for "Show these gases"
+}
+
+function addGas(gas) {
+  if (!state.listed.some((one) => one.cas === gas.cas)) state.listed.push(gas);
+  if (!isPicked(gas) && state.picked.length < MOST_GASES) state.picked.push(gas);
+  renderPicker();
+}
+
+/** Fetch every picked gas not fetched yet, one at a time, and draw each as it arrives. */
+async function fetchPicked() {
+  const missing = state.picked.filter((gas) => !state.fetched.has(gas.cas));
+  if (!missing.length) {
+    draw();
+    return;
+  }
+  showProblem("");
+  const problems = [];
+  for (const [index, gas] of missing.entries()) {
+    showBusy(gettingLine(gas.name, index + 1, missing.length, needsBackground()));
+    refreshButtons();
+    await wait(state.readyAt - Date.now());
+    try {
+      keep((await call("/api/spectra", { gas, have: haveBackground() })).spectra);
+    } catch (problem) {
+      problems.push(problem.message);
+      state.picked = state.picked.filter((one) => one.cas !== gas.cas);
+    } finally {
+      state.readyAt = Date.now() + PAUSE_MS;
+    }
+    renderPicker();
+    draw();
+  }
+  showBusy("");
+  showProblem(problems.join(" "));
+  refreshButtons();
+}
+
+async function showPicked() {
+  if (Date.now() < state.readyAt || !$("busy").hidden) return;
+  $("picker").open = false;
+  if (!state.picked.length) {
+    showProblem("Pick one or more gases first.");
+    return;
+  }
+  await fetchPicked();
 }
 
 function showMatches(matches, more) {
@@ -148,39 +234,33 @@ async function search(event) {
   if (Date.now() < state.readyAt || !$("busy").hidden) return;
   const typed = $("typed").value.trim();
   if (!typed) {
-    showProblem('Type the name of a gas, for example "methane", its formula or its CAS number.');
+    showProblem('Type the name of a gas, for example "propane", its formula or its CAS number.');
     return;
   }
   showMatches([], 0);
-  state.shown.nist = null;
-  draw();
-  await askNist("Asking NIST. When it lists one gas, its spectra follow, which takes about 20 seconds.", async () => {
+  await askNist("Asking NIST. When it lists one gas, its spectrum follows, which takes a few seconds.", async () => {
     const answer = await call("/api/search", { typed, have: haveBackground() });
     showMatches(answer.matches, answer.more);
     if (answer.spectra) {
       keep(answer.spectra);
-      showGas(answer.matches[0]);
+      addGas(answer.matches[0]);
+      $("typed").value = "";
+      draw();
     }
   });
 }
 
-async function showPicked() {
+async function addPicked() {
   if (Date.now() < state.readyAt || !$("busy").hidden) return;
   const gas = state.matches[Number.parseInt($("match-select").value, 10)];
   if (!gas) {
     showProblem("Pick a molecule from the list first.");
     return;
   }
-  if (state.fetched.has(gas.cas) && !needsBackground()) {
-    showProblem("");
-    showGas(gas);
-    return;
-  }
-  await askNist(fetchingLine(gas.name, needsBackground()), async () => {
-    const answer = await call("/api/spectra", { gas, have: haveBackground() });
-    keep(answer.spectra);
-    showGas(gas);
-  });
+  addGas(gas);
+  showMatches([], 0);
+  $("typed").value = "";
+  await fetchPicked();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -208,8 +288,6 @@ async function uploadChanged(input, slot, name) {
   } finally {
     showBusy("");
   }
-  const { gas, co2, water } = state.uploads;
-  state.shown.upload = gas ? [gas, co2, water].filter(Boolean) : null;
   draw();
 }
 
@@ -294,18 +372,42 @@ function render() {
 
 let drawTimer = 0;
 
+/** What to draw in the current mode: the person's gases, then the background gases ticked to show. */
+function toDraw() {
+  const [co2, water] = state.backgroundGases.map((gas) => gas.cas);
+  let gases;
+  let background;
+  if (state.mode === "nist") {
+    gases = state.picked.map((gas) => state.fetched.get(gas.cas)).filter(Boolean);
+    background = [co2, water].map((cas) => [cas, state.background.get(cas)]);
+  } else {
+    gases = state.uploads.gas ? [state.uploads.gas] : [];
+    background = [
+      [co2, state.uploads.co2],
+      [water, state.uploads.water],
+    ];
+  }
+  const shown = { [co2]: $("show-co2").checked, [water]: $("show-water").checked };
+  background = background.filter(([cas, spectrum]) => spectrum && shown[cas]);
+  return {
+    spectra: [...gases, ...background.map(([, spectrum]) => spectrum)],
+    lines: gases.length,
+    background: background.map(([cas]) => cas),
+  };
+}
+
 function draw() {
   clearTimeout(drawTimer);
-  const spectra = state.shown[state.mode];
-  $("result").hidden = !spectra;
-  if (!spectra) {
+  const wanted = toDraw();
+  $("result").hidden = !wanted.lines;
+  if (!wanted.lines) {
     lastAnswer = null;
     return;
   }
   drawTimer = setTimeout(async () => {
     const request = ++state.plotRequest;
     try {
-      const answer = await call("/api/plot", { spectra, axis: state.axis, microns: state.range });
+      const answer = await call("/api/plot", { ...wanted, axis: state.axis, microns: state.range });
       if (request !== state.plotRequest) return; // a newer plot was asked for meanwhile
       lastAnswer = answer;
       writeNotes(answer);
@@ -352,6 +454,14 @@ async function start() {
   $("year").textContent = String(new Date().getFullYear());
   $("search-form").addEventListener("submit", search);
   $("show-button").addEventListener("click", showPicked);
+  $("add-button").addEventListener("click", addPicked);
+  $("picker-find").addEventListener("input", renderPicker);
+  $("show-co2").addEventListener("change", draw);
+  $("show-water").addEventListener("change", draw);
+  document.addEventListener("click", (event) => {
+    if (!$("picker").contains(event.target)) $("picker").open = false;
+  });
+  renderPicker();
   $("tab-nist").addEventListener("click", () => setMode("nist"));
   $("tab-upload").addEventListener("click", () => setMode("upload"));
   for (const button of $("axis").querySelectorAll("button")) {
@@ -360,7 +470,6 @@ async function start() {
   $("from").addEventListener("input", rangeChanged);
   $("to").addEventListener("input", rangeChanged);
   window.matchMedia("(max-width: 599.98px)").addEventListener("change", render);
-  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", render);
 
   try {
     const settings = await call("/api/settings");

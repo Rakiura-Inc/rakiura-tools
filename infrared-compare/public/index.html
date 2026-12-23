@@ -53,17 +53,33 @@
 
       <section class="panel" aria-label="Choose a spectrum">
         <div class="segmented" role="tablist" aria-label="How to choose a spectrum" id="modes">
-          <button type="button" role="tab" id="tab-nist" aria-controls="nist" aria-selected="true">Pick a gas</button>
+          <button type="button" role="tab" id="tab-nist" aria-controls="nist" aria-selected="true">Pick gases</button>
           <button type="button" role="tab" id="tab-upload" aria-controls="upload" aria-selected="false">Upload a spectrum</button>
         </div>
 
         <div id="nist" role="tabpanel" aria-labelledby="tab-nist">
+          <div class="row">
+            <div class="field grow">
+              <span class="label" id="picker-label">Your gases</span>
+              <details class="picker" id="picker">
+                <summary aria-labelledby="picker-label picker-summary"><span id="picker-summary">Pick one or more gases</span></summary>
+                <div class="picker-panel">
+                  <input type="text" id="picker-find" placeholder="Find a gas" aria-label="Find a gas" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                  <div class="picker-list" id="picker-list" role="group" aria-labelledby="picker-label"></div>
+                  <p class="hint" id="picker-none" hidden>No gas in the list matches. Add it below.</p>
+                </div>
+              </details>
+            </div>
+            <button type="button" class="button" id="show-button">Show these gases</button>
+          </div>
+          <p class="hint" id="picker-limit" hidden></p>
+
           <form id="search-form" class="row" novalidate>
             <label class="field grow">
-              <span>Your gas: a name, formula or CAS number</span>
-              <input type="text" id="typed" name="typed" placeholder="ammonia, NH3 or 7664-41-7" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+              <span>Add a gas that is not in the list: a name, formula or CAS number</span>
+              <input type="text" id="typed" name="typed" placeholder="propane, C3H8 or 74-98-6" autocomplete="off" autocapitalize="off" spellcheck="false" required />
             </label>
-            <button type="submit" class="button" id="search-button">Search NIST</button>
+            <button type="submit" class="button button-secondary" id="search-button">Search NIST</button>
           </form>
 
           <div id="matches" class="row" hidden>
@@ -71,7 +87,7 @@
               <span>NIST lists several molecules. Pick the one you mean.</span>
               <select id="match-select"></select>
             </label>
-            <button type="button" class="button" id="show-button">Show this gas</button>
+            <button type="button" class="button button-secondary" id="add-button">Add this gas</button>
           </div>
           <p class="hint" id="more" hidden></p>
         </div>
@@ -113,6 +129,13 @@
               <button type="button" role="radio" data-axis="wavenumber" aria-checked="false">Wavenumber (1/cm)</button>
             </div>
           </div>
+          <div class="field">
+            <span class="label">Also show</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="show-co2" checked /> Carbon dioxide</label>
+              <label class="check"><input type="checkbox" id="show-water" checked /> Water</label>
+            </div>
+          </div>
           <div class="range">
             <label class="field">
               <span>From (microns)</span>
@@ -133,7 +156,7 @@
           <p class="hint" id="heights"></p>
         </div>
 
-        <details>
+        <details class="about-details">
           <summary>About these spectra</summary>
           <div class="about" id="about"></div>
         </details>

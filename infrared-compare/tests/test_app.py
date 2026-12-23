@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from infrared_compare import nist, serve, web
+from infrared_compare import figure, nist, serve, web
 
 from .synthetic import AMMONIA, CARBON_DIOXIDE, GASES, WATER, fixture_path, results_page, synthetic_jcamp
 
@@ -164,7 +164,7 @@ def test_uploaded_files_are_drawn_and_never_credited_to_nist():
     assert [trace["name"] for trace in body["figure"]["data"]] == ["Carbon dioxide", "Water", "Ammonia"]
     assert body["from_nist"] is False and body["citations"] == []
     assert any(note["text"] == "Spectra from files you uploaded." for note in body["figure"]["layout"]["annotations"])
-    assert "What to look for" not in body["look_for"] and "blue line" in body["look_for"]
+    assert "What to look for" not in body["look_for"] and "one of your gases' lines" in body["look_for"]
     assert body["heights"].startswith("Heights are not comparable between gases.")
     assert body["about"][0]["lines"][0].startswith("The file gives its state as: gas.")
 
@@ -298,3 +298,39 @@ def test_every_element_the_script_looks_up_is_on_the_page():
     assert wanted, "the script looks nothing up"
     missing = {name for name in wanted if f'id="{name}"' not in page}
     assert not missing, f"the page has no element for {sorted(missing)}"
+
+
+def test_several_gases_are_drawn_as_lines_each_in_its_own_colour():
+    ammonia, water = uploaded(AMMONIA), uploaded(WATER)
+    methane = uploaded(AMMONIA) | {"name": "Methane"}
+    body = ok(web.plot({"spectra": [ammonia, methane, water], "lines": 2, "background": [WATER[1]]}))
+    traces = body["figure"]["data"]
+    assert [trace["name"] for trace in traces] == ["Water", "Methane", "Ammonia"]  # the first gas on top
+    assert traces[0]["fill"] == "tozeroy" and traces[0]["line"]["color"] == "#00b894"  # water keeps its green
+    colours = [trace["line"]["color"] for trace in traces[1:]]
+    assert len(set(colours)) == 2 and "fill" not in traces[1]
+    assert [gas["name"] for gas in body["about"]] == ["Ammonia", "Methane", "Water"]
+
+
+def test_gases_alone_without_carbon_dioxide_or_water_are_drawn():
+    body = ok(web.plot({"spectra": [uploaded(AMMONIA)], "lines": 1}))
+    assert [trace["name"] for trace in body["figure"]["data"]] == ["Ammonia"]
+
+
+@pytest.mark.parametrize("lines", [0, 4, True, "2", web.MOST_GASES + 1])
+def test_the_number_of_gases_drawn_as_lines_is_checked(lines):
+    spectra = [uploaded(gas) for gas in GASES]
+    with pytest.raises(web.BadRequestError):
+        web.plot({"spectra": spectra, "lines": lines})
+
+
+def test_more_background_gases_than_carbon_dioxide_and_water_are_refused():
+    spectra = [uploaded(AMMONIA)] * 4
+    with pytest.raises(web.BadRequestError):
+        web.plot({"spectra": spectra, "lines": 1})
+
+
+def test_the_page_and_the_server_agree_on_how_many_gases_fit_on_one_plot():
+    script = (FOLDER / "public" / "lib.js").read_text(encoding="utf-8")
+    (most,) = re.findall(r"export const MOST_GASES = (\d+);", script)
+    assert int(most) == web.MOST_GASES == len(figure.GAS_COLOURS)

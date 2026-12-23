@@ -326,6 +326,12 @@ input[type="file"]::file-selector-button {
   transition: opacity var(--rk-transition-color) var(--rk-ease-out);
 }
 
+.button-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
 .button:hover {
   opacity: 0.9;
 }
@@ -343,6 +349,111 @@ input[type="file"]::file-selector-button {
   .button {
     min-height: var(--rk-tap-min);
   }
+}
+
+/* The gas picker: a dropdown with a search box and a checkbox per gas. */
+.picker {
+  position: relative;
+}
+
+.picker summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--rk-tap-min);
+  border: 1px solid var(--rk-border-subtle);
+  border-radius: var(--rk-radius-button);
+  background: var(--rk-surface-2);
+  padding: 8px 12px;
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.picker summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--rk-text-muted);
+  border-bottom: 1.5px solid var(--rk-text-muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.picker[open] summary {
+  border-color: var(--rk-border-highlight);
+}
+
+#picker-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-panel {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--rk-border-subtle);
+  border-radius: var(--rk-radius-panel);
+  background: var(--rk-surface-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.picker-list {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--rk-radius-button);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.picker-list .check:hover {
+  background: var(--rk-glass-4);
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--rk-cta);
+}
+
+.check .formula {
+  color: var(--rk-text-muted);
+  font-size: 12px;
+}
+
+.checks {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+
+.checks .check {
+  padding: 4px 0;
 }
 
 .status {
@@ -435,12 +546,12 @@ input[type="file"]::file-selector-button {
   margin: 0;
 }
 
-details {
+.about-details {
   border-top: 1px solid var(--rk-border-subtle);
   padding-top: 12px;
 }
 
-summary {
+.about-details summary {
   cursor: pointer;
   font-weight: 600;
   min-height: 32px;
