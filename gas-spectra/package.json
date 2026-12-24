@@ -2,7 +2,7 @@
   "name": "gas-spectra-web",
   "version": "0.1.0",
   "private": true,
-  "description": "The web page of Gas Spectra: copies Plotly.js and the Inter font into public/vendor.",
+  "description": "The web page of Infrared Gas Spectra Viewer: copies Plotly.js and the Inter font into public/vendor.",
   "license": "MIT",
   "author": "Rakiura",
   "type": "module",

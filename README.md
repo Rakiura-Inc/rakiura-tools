@@ -8,7 +8,7 @@ what else would help.
 
 | Tool | What it does |
 |---|---|
-| [gas-spectra](gas-spectra/) | Pick one or more gases and see their infrared spectra next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. Live at [tools.rakiura.co](https://tools.rakiura.co). |
+| [Infrared Gas Spectra Viewer](gas-spectra/) | Pick one or more gases and see their infrared spectra next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. Live at [tools.rakiura.co](https://tools.rakiura.co). |
 
 ## Running a tool
 

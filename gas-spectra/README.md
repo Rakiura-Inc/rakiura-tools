@@ -1,6 +1,6 @@
-# Gas Spectra
+# Infrared Gas Spectra Viewer
 
-See where a gas absorbs infrared light, next to carbon dioxide and water, from 1 to 12 microns.
+Compare the infrared (IR) absorption spectra of gases, from the NIST Chemistry WebBook, on one interactive plot: any gas next to carbon dioxide and water, from 1 to 12 microns.
 
 Live at: [tools.rakiura.co](https://tools.rakiura.co)
 

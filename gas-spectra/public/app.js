@@ -1,4 +1,4 @@
-// Gas Spectra: pick gases or upload a spectrum, and see them next to carbon dioxide and water.
+// Infrared Gas Spectra Viewer: pick gases or upload a spectrum, and see them next to carbon dioxide and water.
 // Spectra live in this page's memory only, and are sent back to be drawn when the axis or range changes.
 
 import {

@@ -261,7 +261,7 @@ def test_every_api_answer_says_no_store(local, fake_nist):
 def test_the_page_and_its_files_are_served(local):
     status, headers, page = request(local, "GET", "/")
     assert status == web.OK and headers["Content-Type"] == "text/html"
-    assert b"<title>Gas Spectra</title>" in page
+    assert b"<title>Infrared Gas Spectra Viewer: compare IR spectra from NIST | Rakiura Tools</title>" in page
     status, headers, _ = request(local, "GET", "/app.js")
     assert status == web.OK and headers["Content-Type"] == "text/javascript"
     status, _, _ = request(local, "GET", "/../pyproject.toml")

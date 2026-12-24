@@ -54,11 +54,11 @@ def server(port: int = 8000, host: str = "127.0.0.1") -> ThreadingHTTPServer:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Gas Spectra on this computer.")
+    parser = argparse.ArgumentParser(description="Run Infrared Gas Spectra Viewer on this computer.")
     parser.add_argument("--port", type=int, default=8000)
     port = parser.parse_args().port
     with server(port) as running:
-        print(f"Gas Spectra is at http://localhost:{port} (Ctrl+C stops it)")  # noqa: T201
+        print(f"Infrared Gas Spectra Viewer is at http://localhost:{port} (Ctrl+C stops it)")  # noqa: T201
         running.serve_forever()
 
 
