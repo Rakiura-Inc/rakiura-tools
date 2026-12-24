@@ -1,0 +1,8 @@
+[pytest]
+testpaths = [ "tests" ]
+# The tests import gas_spectra and the functions in api/ from this folder.
+pythonpath = [ "." ]
+addopts = [
+    # Enable parallelization
+    "-n", "auto",
+]

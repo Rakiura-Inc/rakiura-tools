@@ -1,6 +1,6 @@
 line-length = 120
 # Each tool's folder: its own package is first-party to isort.
-src = ["infrared-compare"]
+src = ["gas-spectra"]
 
 [format]
 preview = true

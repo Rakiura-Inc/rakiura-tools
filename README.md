@@ -8,20 +8,20 @@ what else would help.
 
 | Tool | What it does |
 |---|---|
-| [infrared-compare](infrared-compare/) | Pick one or more gases and see their infrared spectra next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. Live at [tools.rakiura.co](https://tools.rakiura.co). |
+| [gas-spectra](gas-spectra/) | Pick one or more gases and see their infrared spectra next to carbon dioxide's and water's, 1 to 12 microns, on an interactive plot. Spectra come from the NIST Chemistry WebBook when you ask for them. Live at [tools.rakiura.co](https://tools.rakiura.co). |
 
 ## Running a tool
 
 Every tool lives in its own folder with its own `pyproject.toml` and `uv.lock`, and its README says how to run
-it on your computer and how to run its tests. For infrared-compare you need
+it on your computer and how to run its tests. For gas-spectra you need
 [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org/) 22 or newer.
 From the top of this repository:
 
 ```sh
-cd infrared-compare
+cd gas-spectra
 npm ci
 npm run build
-uv run python -m infrared_compare.serve
+uv run python -m gas_spectra.serve
 ```
 
 Then open http://localhost:8000.
@@ -29,7 +29,7 @@ Then open http://localhost:8000.
 ## Working on the tools
 
 - Each tool's tests: `uv run --project <tool> pytest` from the top of the repository, or `uv run pytest` inside
-  the tool's folder; infrared-compare's page also has `npm test`. No test reaches the network.
+  the tool's folder; gas-spectra's page also has `npm test`. No test reaches the network.
 - Lint and formatting: [prek](https://prek.j178.dev/) runs every git hook, `prek run --all-files`.
 - Python 3.11 to 3.15 are supported. CI tests every tool on each of them.
 - Renovate keeps dependencies and pinned GitHub Actions up to date.

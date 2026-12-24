@@ -23,9 +23,9 @@ repos:
     rev: 0.13.7
     hooks:
       - id: uv-lock
-        name: uv-lock (infrared-compare)
-        args: ["--project", "infrared-compare"]
-        files: ^infrared-compare/(pyproject\.toml|uv\.lock)$
+        name: uv-lock (gas-spectra)
+        args: ["--project", "gas-spectra"]
+        files: ^gas-spectra/(pyproject\.toml|uv\.lock)$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.8

@@ -1,8 +1,0 @@
-[pytest]
-testpaths = [ "tests" ]
-# The tests import infrared_compare and the functions in api/ from this folder.
-pythonpath = [ "." ]
-addopts = [
-    # Enable parallelization
-    "-n", "auto",
-]

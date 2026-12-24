@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tool: ["infrared-compare"]
+        tool: ["gas-spectra"]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     defaults:
       run:
@@ -59,14 +59,14 @@ jobs:
         run: uv run pytest
 
   web:
-    name: infrared-compare page (Node)
+    name: gas-spectra page (Node)
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read  # check out the repository
     defaults:
       run:
-        working-directory: infrared-compare
+        working-directory: gas-spectra
 
     steps:
       - name: Checkout
